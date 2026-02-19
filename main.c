@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 typedef struct Circle {
-    float radius;
+    float radiius;
     float angle;
     float speed;
     float length;
@@ -11,16 +11,27 @@ typedef struct Circle {
     struct Circle* next;
 } Circle;
 
-void AddCircle(Circle* head) {
+bool superfunmode = false;
+float timer = 0.0f;
+
+void add_balls(Circle* head) {
     Circle* current = head;
+
+
     while (current->next != NULL) {
         current = current->next;
+
+        
     }
 
     Circle* newNode = (Circle*)malloc(sizeof(Circle));
-    newNode->radius = (float)GetRandomValue(10, 25);
+    
+    newNode->radiius = (float)GetRandomValue(10, 25);
+    
     newNode->length = (float)GetRandomValue(70, 130);
+    
     newNode->angle = 0.0f;
+    
     newNode->speed = (float)GetRandomValue(-10, 10) / 100.0f;
     
 
@@ -32,6 +43,7 @@ void AddCircle(Circle* head) {
     };
     
     newNode->next = NULL;
+
     current->next = newNode;
 }
 
@@ -45,11 +57,12 @@ void randomizeColors(Circle* head) {
             255 
         };
         current = current->next;
-    }
+
+
+}
 }
 
-
-void RemoveCircle(Circle* head) {
+    void remove_balls(Circle* head) {
 
     if (head == NULL || head->next == NULL) {
         return;
@@ -64,28 +77,40 @@ void RemoveCircle(Circle* head) {
     current->next = NULL;
 }
 
+
+
+
+
 int main() {
-    InitWindow(800, 600, "IEEE Exemption Task");
+
+
+    InitWindow(1300, 900, "IEEE Exemption Task");
     SetTargetFPS(60);
 
     Circle* root = (Circle*)malloc(sizeof(Circle));
-    root->radius = 20.0f;
+    root->radiius = 20.0f;
     root->color = DARKGRAY;
     root->next = NULL; 
+    bool exitbutton = true;
 
-    while (!WindowShouldClose()) {
-        if (IsKeyPressed(KEY_A)) AddCircle(root);
-        if (IsKeyPressed(KEY_R)) RemoveCircle(root);
+    while (!WindowShouldClose() && exitbutton) {
+        if (IsKeyPressed(KEY_A)) add_balls(root);
+        if (IsKeyPressed(KEY_R)) remove_balls(root);
         if (IsKeyPressed(KEY_C)) randomizeColors(root);
+     if (IsKeyPressed(KEY_S)) superfunmode = !superfunmode;
+     timer += GetFrameTime();
+     if (IsKeyPressed(KEY_E)) exitbutton = false;
 
-        BeginDrawing();
+         BeginDrawing();
+
         ClearBackground(RAYWHITE);
 
-        Vector2 currentPos = { 400.0f, 300.0f }; 
+        Vector2 currentPos = { 580.0f, 500.0f }; 
+ 
         Circle* current = root;
 
         while (current != NULL) {
-            DrawCircleV(currentPos, current->radius, current->color);
+            DrawCircleV(currentPos, current->radiius, current->color);
 
             if (current->next != NULL) {
                 current->next->angle += current->next->speed;
@@ -96,14 +121,19 @@ int main() {
 
                 DrawLineEx(currentPos, nextPos, 3.0f, GRAY);
                 currentPos = nextPos;
-            }
-            current = current->next;
+ }
+        if (superfunmode) {
+            float pulse = (sinf(timer * 5.0f) + 1.0f) / 2.0f; 
+            current->color.a = (unsigned char)(pulse * 255);
         }
+            current = current->next;
+      }
 
-        DrawText("Press 'A' to Add a Circle, 'R' to Remove a Circle, 'C' to Randomize Colors", 10, 10, 20, BLACK);
+        DrawText("Press 'A' to Add a Circle, 'R' to Remove a Circle, 'C' to Randomize Colors, 'S' to activate super fun mode, 'E' to Exit",  10, 10, 20, BLACK);
         EndDrawing();
-    }
+}
 
     CloseWindow();
+
     return 0;
 }
