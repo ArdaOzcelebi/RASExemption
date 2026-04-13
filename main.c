@@ -7,7 +7,7 @@
 
 
 typedef struct Circle {
-    float radiius;
+    float radius;
     float angle;
     float speed;
     float length;
@@ -30,13 +30,15 @@ void add_balls(Circle* head) {
 
     Circle* newNode = (Circle*)malloc(sizeof(Circle));
     
-    newNode->radiius = (float)GetRandomValue(10, 25);
+    newNode->radius = (float)GetRandomValue(10, 25);
     
     newNode->length = (float)GetRandomValue(70, 130);
     
     newNode->angle = 0.0f;
     
-    newNode->speed = (float)GetRandomValue(-10, 10) / 100.0f;
+    int speedVal = GetRandomValue(1, 10);
+    int sign = GetRandomValue(0, 1) == 0 ? 1 : -1;
+    newNode->speed = (float)(speedVal * sign) / 100.0f;
     
 
     newNode->color = (Color){ 
@@ -61,18 +63,17 @@ void randomizeColors(Circle* head) {
             255 
         };
         current = current->next;
-
-
-}
+    }
 }
 
-    void remove_balls(Circle* head) {
+void remove_balls(Circle* head) {
 
     if (head == NULL || head->next == NULL) {
         return;
     }
 
-    Circle* current = head;    while (current->next->next != NULL) {
+    Circle* current = head;
+    while (current->next->next != NULL) {
         current = current->next;
     }
 
@@ -92,7 +93,10 @@ int main() {
     SetTargetFPS(60);
 
     Circle* root = (Circle*)malloc(sizeof(Circle));
-    root->radiius = 20.0f;
+    root->radius = 20.0f;
+    root->angle = 0.0f;
+    root->speed = 0.0f;
+    root->length = 0.0f;
     root->color = DARKGRAY;
     root->next = NULL; 
     bool exitbutton = true;
@@ -114,7 +118,7 @@ int main() {
         Circle* current = root;
 
         while (current != NULL) {
-            DrawCircleV(currentPos, current->radiius, current->color);
+            DrawCircleV(currentPos, current->radius, current->color);
 
             if (current->next != NULL) {
                 current->next->angle += current->next->speed;
@@ -129,6 +133,8 @@ int main() {
         if (superfunmode) {
             float pulse = (sinf(timer * 5.0f) + 1.0f) / 2.0f; 
             current->color.a = (unsigned char)(pulse * 255);
+        } else {
+            current->color.a = 255;
         }
             current = current->next;
       }
