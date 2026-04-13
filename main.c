@@ -2,6 +2,10 @@
 #include <math.h>
 #include <stdlib.h>
 
+
+
+
+
 typedef struct Circle {
     float radiius;
     float angle;
